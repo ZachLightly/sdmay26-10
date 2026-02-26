@@ -35,4 +35,5 @@ dependencies = [
     "six>=1.17.0",
     "sounddevice>=0.5.3",
     "pynput>=1.8.1",
+    "pytest>=9.0.2",
 ]
