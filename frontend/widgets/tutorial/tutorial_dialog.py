@@ -394,9 +394,14 @@ class TutorialDialog(QDialog):
             self._configure_current_step(reset_events=True)
 
     def _open_settings(self):
+        if self.action is not None:
+            try:
+                self.action.clear_tutorial_scope()
+            except Exception:
+                pass
         if self.main_window is not None and hasattr(self.main_window, "show_settings_page"):
             try:
-                self.main_window.show_settings_page()
+                QTimer.singleShot(0, self.main_window.show_settings_page)
             except Exception:
                 pass
         self.reject()

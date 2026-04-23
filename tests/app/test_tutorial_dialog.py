@@ -22,10 +22,14 @@ class _FakeMainWindow:
     def __init__(self):
         self.hand_tracker = _FakeTracker(True)
         self.ensure_tracking_calls = 0
+        self.show_settings_page_calls = 0
 
     def ensure_tracking_running(self):
         self.ensure_tracking_calls += 1
         return True
+
+    def show_settings_page(self):
+        self.show_settings_page_calls += 1
 
 
 class _FakeStrategizer:
@@ -141,6 +145,24 @@ class TutorialDialogTests(unittest.TestCase):
         self.assertTrue(dialog.continue_button.isEnabled())
         self.assertEqual(dialog.continue_button.cursor().shape(), Qt.PointingHandCursor)
         dialog.close()
+
+    def test_open_settings_clears_tutorial_scope_before_navigating(self):
+        fake_main_window = _FakeMainWindow()
+        fake_action = _FakeAction()
+        dialog = TutorialDialog(
+            QWidget(),
+            main_window=fake_main_window,
+            action=fake_action,
+            strategizer=_FakeStrategizer(),
+            ui_mode="prod",
+        )
+
+        dialog._open_settings()
+        self._app.processEvents()
+
+        self.assertIn(("clear", None, False), fake_action.scope_calls)
+        self.assertEqual(fake_main_window.show_settings_page_calls, 1)
+        self.assertEqual(dialog.result(), dialog.DialogCode.Rejected)
 
     def test_global_event_hits_widget_uses_qt_global_coordinates(self):
         dialog = TutorialDialog(
